@@ -115,8 +115,13 @@ final class CommentFilterHook {
     private boolean shouldHide(Object reply, FilterConfig config) {
         if (config.filterUsernames && !config.usernames.isEmpty()) {
             String name = readUserName(reply);
-            if (name != null && config.usernames.contains(name.toLowerCase(Locale.ROOT))) {
-                return true;
+            if (name != null) {
+                String normalizedName = name.trim().toLowerCase(Locale.ROOT);
+                for (String username : config.usernames) {
+                    if (normalizedName.contains(username)) {
+                        return true;
+                    }
+                }
             }
         }
 
