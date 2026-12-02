@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BiliCommentFilter</string>
+    <string name="xposed_description">按用户名、评论关键词和用户等级隐藏 B 站评论</string>
+    <string name="settings_title">BiliCommentFilter</string>
+
+    <string name="module_enable_title">启用模块</string>
+    <string name="module_enable_summary">关闭后所有过滤规则不生效</string>
+
+    <string name="section_comment_filter">评论过滤</string>
+
+    <string name="username_filter_title">按用户名过滤</string>
+    <string name="username_filter_summary">每行一个用户名，精确匹配（忽略大小写）</string>
+    <string name="username_hint">例如：用户A\n用户B</string>
+
+    <string name="keyword_filter_title">按评论内容过滤</string>
+    <string name="keyword_filter_summary">每行一个关键词，内容包含即隐藏（忽略大小写）</string>
+    <string name="keyword_hint">例如：加群\n抽奖\n广告</string>
+
+    <string name="level_filter_title">按用户等级过滤</string>
+    <string name="level_filter_summary">隐藏等级低于设定值的评论及其楼中楼</string>
+    <string name="level_value">%1$d 级</string>
+
+    <string name="save_button">保存</string>
+    <string name="saved_toast">已保存，约 1 秒后生效</string>
+</resources>
