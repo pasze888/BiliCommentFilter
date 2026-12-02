@@ -19,8 +19,8 @@ import io.github.libxposed.api.XposedInterface;
  * Hooks the reply lists returned by Bilibili's comment protobuf classes.
  *
  * <p>Filtering happens before the UI receives the list. A reply is removed if
- * its author name matches the username list, its message contains a keyword,
- * or its author level is below the configured minimum.</p>
+ * the commenter's username matches the username list, its message contains a
+ * keyword, or the commenter's user level is below the configured minimum.</p>
  */
 final class CommentFilterHook {
     private static final String TAG = "BiliCommentFilter";
@@ -138,7 +138,7 @@ final class CommentFilterHook {
         }
 
         if (config.filterLevel) {
-            Integer level = readAuthorLevel(reply);
+            Integer level = readUserLevel(reply);
             if (level != null && level < config.minLevel) {
                 return true;
             }
@@ -198,7 +198,7 @@ final class CommentFilterHook {
         return message == null ? null : String.valueOf(message);
     }
 
-    private static Integer readAuthorLevel(Object reply) {
+    private static Integer readUserLevel(Object reply) {
         Object member = invokeNoArg(reply, "getMember");
         if (member == null) {
             member = readField(reply, "member_", "member");
