@@ -17,3 +17,7 @@ captures/
 **/.settings/
 .lsp.json
 bin/
+
+# Release signing
+keystore.properties
+keystore/
