@@ -1,6 +1,5 @@
 package io.github.pasze888.bilicommentfilter;
 
-import android.content.Context;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -13,7 +12,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import io.github.libxposed.api.XposedInterface;
 
@@ -47,15 +45,13 @@ final class CommentFilterHook {
     private static final Set<String> INSTALLED = ConcurrentHashMap.newKeySet();
     private static final Map<String, Optional<Method>> METHOD_CACHE = new ConcurrentHashMap<>();
     private static final Map<String, Optional<Field>> FIELD_CACHE = new ConcurrentHashMap<>();
-    private static final AtomicInteger LIST_LOG = new AtomicInteger();
-    private static final AtomicInteger REPLY_LOG = new AtomicInteger();
 
     private final XposedInterface xposed;
     private final ConfigCache configCache;
 
-    CommentFilterHook(XposedInterface xposed, Context hostContext) {
+    CommentFilterHook(XposedInterface xposed) {
         this.xposed = xposed;
-        this.configCache = new ConfigCache(hostContext);
+        this.configCache = new ConfigCache(xposed);
     }
 
     int install(ClassLoader classLoader) {
@@ -101,14 +97,6 @@ final class CommentFilterHook {
         }
         FilterConfig config = configCache.get();
         List<?> original = (List<?>) value;
-        if (LIST_LOG.getAndIncrement() < 20) {
-            log("list class=" + value.getClass().getName()
-                    + ", size=" + original.size()
-                    + ", enabled=" + config.enabled
-                    + ", users=" + config.filterUsernames + "/" + config.usernames.size()
-                    + ", keywords=" + config.filterKeywords + "/" + config.keywords.size()
-                    + ", level=" + config.filterLevel + "/" + config.minLevel);
-        }
         if (!config.hasActiveFilter()) {
             return value;
         }
@@ -125,12 +113,6 @@ final class CommentFilterHook {
     }
 
     private boolean shouldHide(Object reply, FilterConfig config) {
-        if (REPLY_LOG.getAndIncrement() < 10) {
-            log("reply class=" + reply.getClass().getName()
-                    + ", name=" + readUserName(reply)
-                    + ", message=" + readMessage(reply)
-                    + ", level=" + readAuthorLevel(reply));
-        }
         if (config.filterUsernames && !config.usernames.isEmpty()) {
             String name = readUserName(reply);
             if (name != null && config.usernames.contains(name.toLowerCase(Locale.ROOT))) {
@@ -348,14 +330,13 @@ final class CommentFilterHook {
     }
 
     private static final class ConfigCache {
-        private final Context hostContext;
+        private final XposedInterface xposed;
         private volatile FilterConfig value;
         private volatile long loadedAt;
 
-        ConfigCache(Context hostContext) {
-            this.hostContext = hostContext;
-            this.value = FilterConfig.loadFromProvider(hostContext);
-            this.loadedAt = SystemClock.elapsedRealtime();
+        ConfigCache(XposedInterface xposed) {
+            this.xposed = xposed;
+            reload();
         }
 
         FilterConfig get() {
@@ -363,12 +344,20 @@ final class CommentFilterHook {
             if (now - loadedAt >= 1000L) {
                 synchronized (this) {
                     if (now - loadedAt >= 1000L) {
-                        value = FilterConfig.loadFromProvider(hostContext);
-                        loadedAt = now;
+                        reload();
                     }
                 }
             }
             return value;
+        }
+
+        private void reload() {
+            try {
+                value = FilterConfig.load(xposed.getRemotePreferences(FilterConfig.PREFS_NAME));
+            } catch (Throwable ignored) {
+                value = FilterConfig.defaults();
+            }
+            loadedAt = SystemClock.elapsedRealtime();
         }
     }
 }

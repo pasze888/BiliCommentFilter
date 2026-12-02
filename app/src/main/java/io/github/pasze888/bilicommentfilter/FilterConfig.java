@@ -1,9 +1,6 @@
 package io.github.pasze888.bilicommentfilter;
 
-import android.content.Context;
 import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.Bundle;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,8 +12,8 @@ import java.util.Set;
 /**
  * Immutable snapshot of the module settings.
  *
- * <p>Stored values are plain strings so they can be read through the libxposed
- * remote preference bridge from the Bilibili process.</p>
+ * <p>Stored values are plain strings so the same keys can be used in the
+ * module app's SharedPreferences and in the libxposed remote store.</p>
  */
 public final class FilterConfig {
     public static final String PREFS_NAME = "bili_comment_filter";
@@ -72,41 +69,6 @@ public final class FilterConfig {
         );
     }
 
-    public static FilterConfig loadFromProvider(Context context) {
-        if (context == null) {
-            context = currentApplication();
-        }
-        if (context == null) {
-            return defaults();
-        }
-        try {
-            Bundle bundle = context.getContentResolver().call(
-                    Uri.parse("content://" + SettingsProvider.AUTHORITY),
-                    SettingsProvider.METHOD_GET_ALL,
-                    null,
-                    null
-            );
-            return fromBundle(bundle);
-        } catch (Throwable ignored) {
-            return defaults();
-        }
-    }
-
-    public static FilterConfig fromBundle(Bundle bundle) {
-        if (bundle == null) {
-            return defaults();
-        }
-        return new FilterConfig(
-                bundle.getBoolean(KEY_ENABLED, true),
-                bundle.getBoolean(KEY_FILTER_USERNAMES, false),
-                Collections.unmodifiableSet(parseNames(bundle.getString(KEY_USERNAMES, ""))),
-                bundle.getBoolean(KEY_FILTER_KEYWORDS, false),
-                Collections.unmodifiableList(parseKeywords(bundle.getString(KEY_KEYWORDS, ""))),
-                bundle.getBoolean(KEY_FILTER_LEVEL, false),
-                Math.max(1, Math.min(6, bundle.getInt(KEY_MIN_LEVEL, DEFAULT_MIN_LEVEL)))
-        );
-    }
-
     public static FilterConfig defaults() {
         return new FilterConfig(
                 true,
@@ -125,18 +87,6 @@ public final class FilterConfig {
                         || (filterKeywords && !keywords.isEmpty())
                         || filterLevel
         );
-    }
-
-    private static Context currentApplication() {
-        try {
-            Class<?> activityThread = Class.forName("android.app.ActivityThread");
-            java.lang.reflect.Method method = activityThread.getDeclaredMethod("currentApplication");
-            method.setAccessible(true);
-            Object application = method.invoke(null);
-            return application instanceof Context ? (Context) application : null;
-        } catch (Throwable ignored) {
-            return null;
-        }
     }
 
     private static Set<String> parseNames(String raw) {

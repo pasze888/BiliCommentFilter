@@ -86,6 +86,7 @@ public final class SettingsActivity extends AppCompatActivity {
                 .putBoolean(FilterConfig.KEY_FILTER_LEVEL, levelFilterSwitch.isChecked())
                 .putInt(FilterConfig.KEY_MIN_LEVEL, (int) levelSlider.getValue())
                 .commit();
+        RemoteSettings.push(prefs, ModuleApplication.getService());
         Toast.makeText(this, R.string.saved_toast, Toast.LENGTH_SHORT).show();
     }
 }

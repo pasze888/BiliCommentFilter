@@ -7,3 +7,13 @@ app/build/
 captures/
 .externalNativeBuild/
 .cxx/
+
+# Eclipse JDT-LS metadata
+.project
+.classpath
+.settings/
+**/.project
+**/.classpath
+**/.settings/
+.lsp.json
+bin/
